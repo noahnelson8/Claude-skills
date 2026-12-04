@@ -14,9 +14,11 @@ Pick 2–3 that fit the page, look at the best matches, and borrow **structure a
 | **Pinterest** | Mood, colour and photography direction | Underrated for mood boards; search "<industry> web design" |
 | **MotionSites** (motionsites.ai) | Finished designs with motion | The 16 free ones are bundled in `vendor/motionsites/examples/`; the rest are on the site |
 | **Land-book / Lapa Ninja / Godly** | More landing-page galleries | Extra options when the above don't fit |
+| **awesome-design-md** (github.com/VoltAgent/awesome-design-md, browse at getdesign.md) | A whole design system to build to, taken from a real site | ~70 DESIGN.md files (Stripe, Linear, Vercel, Apple, Notion ...): colors, type, spacing, components and the rules behind them. When the brief is "make it feel like X", fetch X's DESIGN.md and use it as the design-system input in place of a generated one. Borrow the system, never the logo, name or copy |
 
 ## Picking by page type
 - **Funnel / lead page (Enhanced.AI, IME, MAR, Big-Box):** Saaspo + Unsection + one MotionSites hero. Clarity first.
 - **Brand / product story:** Awwwards + curated.design, ScrollCraft lead.
 - **Portfolio:** curated.design + MotionSites portfolio examples.
 - **SaaS product page:** Saaspo + Spell UI components, UI UX Pro Max lead.
+- **"Make it feel like <known site>":** that site's DESIGN.md from awesome-design-md as the design system, then the usual lead for the page type.

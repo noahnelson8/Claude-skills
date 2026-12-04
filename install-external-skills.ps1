@@ -27,7 +27,22 @@ If Noah wants one of the finds:
 2. Report in plain words what it does, what it touches, and any red flags; check name clashes in `~/.claude/skills` and `~/.claude-work/skills`.
 3. Only after Noah says yes, add it to `C:\Users\nwnel\OneDrive\claude-skills\install-external-skills.ps1` pinned to that commit, run the installer, and note it in BACKLOG.md.
 
-'@ } }
+'@ } },
+    @{ Repo = 'https://github.com/pbakaus/impeccable.git'; Sha = 'c709980c8075c30e8b70c964dc52f85d98ba9198'; Reviewed = '2026-12-04'
+       Skills = @('.claude/skills/impeccable')
+       # Reviewed 2026-12-04 (BACKLOG #30). The launcher downloads its engine binary from the repo's GitHub releases on first
+       # run and refuses it unless the sha256 matches engine-checksums.txt (pinned with this commit). Account uploads are off
+       # until turned on in a terminal; anonymous design-direction telemetry is switched off below (IMPECCABLE_NO_TELEMETRY).
+       Patch = @(
+         # Upstream tells the agent to run `doctor --fix` (moves/edits project files) without asking. Ask first.
+         @{ File = 'reference/doctor.md'; Find = '- \*\*`auto`\*\* carries no decision\.[^\r\n]*'; Replace = @'
+- **`auto`** findings are mechanical, but `doctor --fix` still moves or edits files in the project. List each one (which file, what changes) and ask once before running `.claude/skills/impeccable/scripts/impeccable doctor --fix`; then report what it moved in one line.
+'@ },
+         # Upstream opens every init with a pitch to sign in to an Impeccable account. Drop the pitch.
+         @{ File = 'reference/init.md'; Find = '\*\*Your first message opens with the sign-in when it''s missing\.\*\*[^\r\n]*'; Replace = @'
+**Don't pitch the Impeccable account.** Ignore `ACCOUNT: not signed in`. Mention `npx impeccable login` only if Noah asks about keeping critique or audit history online; uploads stay off until he turns each kind on himself.
+'@ }
+       ) }
 )
 # Deliberately NOT installed: Panniantong/Agent-Reach (copies your Chrome logins for X/Reddit etc. into its own
 # browser to scrape; account-ban and security risk). See BACKLOG.md #7.
@@ -50,13 +65,13 @@ try {
             if (-not (Test-Path (Join-Path $from 'SKILL.md'))) { throw "No SKILL.md at $p in $($s.Repo)" }
             $skill = Split-Path $from -Leaf
             Set-Content (Join-Path $from 'SOURCE.txt') "$($s.Repo)`r`ncommit $($s.Sha)`r`npath $p`r`nreviewed $($s.Reviewed)"
-            if ($s.Patch) {
-                $pf = Join-Path $from $s.Patch.File
+            foreach ($patch in @($s.Patch | Where-Object { $_ })) {
+                $pf = Join-Path $from ($patch.File -replace '/', '\')
                 $before = Get-Content $pf -Raw
-                $after = [regex]::Replace($before, $s.Patch.Find, $s.Patch.Replace)
-                if ($after -eq $before) { throw "Patch did not apply to $p ($($s.Patch.File)); re-review upstream." }
+                $after = [regex]::Replace($before, $patch.Find, $patch.Replace)
+                if ($after -eq $before) { throw "Patch did not apply to $p ($($patch.File)); re-review upstream." }
                 Set-Content $pf $after -NoNewline -Encoding utf8
-                Add-Content (Join-Path $from 'SOURCE.txt') "patched locally: $($s.Patch.File) (see install-external-skills.ps1)"
+                Add-Content (Join-Path $from 'SOURCE.txt') "patched locally: $($patch.File) (see install-external-skills.ps1)"
             }
             $lic = Join-Path $dir 'LICENSE'
             if ((Test-Path $lic) -and -not (Test-Path (Join-Path $from 'LICENSE*'))) { Copy-Item $lic (Join-Path $from 'LICENSE.upstream') }
@@ -71,4 +86,9 @@ try {
     }
 }
 finally { Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue }
+# Impeccable sends anonymous design-direction picks to its API unless this is set (see BACKLOG #30).
+if ([Environment]::GetEnvironmentVariable('IMPECCABLE_NO_TELEMETRY', 'User') -ne '1') {
+    [Environment]::SetEnvironmentVariable('IMPECCABLE_NO_TELEMETRY', '1', 'User')
+    Write-Host "Set IMPECCABLE_NO_TELEMETRY=1 for your Windows user (restart terminals to pick it up)."
+}
 Write-Host "Start a new Claude Code session to pick up the skills."
