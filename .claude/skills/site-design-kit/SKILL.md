@@ -17,6 +17,10 @@ Plus this kit's own files: `references/inspiration.md` (where great references l
 
 `<kit>` below means this skill's own folder.
 
+**Scope.** This kit builds *new* pages that will ship: to GoHighLevel, into a code project, or as a published page. Two neighbours:
+- A quick visual mockup Noah only wants to look at and react to: when the session offers a Design artifact type, use that instead of this kit.
+- Critiquing or polishing a page that already exists (the Nelson Aeration site, VETT screens): use the separate `impeccable` skill (`critique` / `audit` / `polish`) where it's installed. Where it isn't, review with this kit's Step 7 checks.
+
 ## Step 0: Setup check (silent unless something is missing)
 - If `<kit>/vendor/` is missing or empty: tell Noah one line, then run `powershell -ExecutionPolicy Bypass -File "<kit>/install.ps1"` (it only downloads the three pinned upstream repos).
 - Python is needed for UI UX Pro Max search and screenshots. Node.js is needed only for the ScrollCraft lead. If Node is missing and the brief needs ScrollCraft, say so and offer `winget install OpenJS.NodeJS.LTS` rather than silently switching leads.
@@ -50,6 +54,8 @@ The other two still contribute: UI UX Pro Max always supplies the design system 
    Use `--motion 3` for funnels where speed and clarity sell, `6–8` for brand/experience pages. Add `--tokens css` to get ready `:root` variables.
 3. If a brand kit exists (or Enhanced.AI brand rules apply), the brand wins over the generated palette and fonts. Never invent a brand's colours when real ones exist.
 
+**Fast path:** if a real brand kit exists, or Noah says quick / fast / just a hero, skip item 2 (the generated design system): use the brand's colours and fonts and go straight to Step 4. The accessibility checks in Step 7 still run.
+
 ## Step 4: Starting point
 - **MotionSites lead:** follow its Step 2 ("Pick ONE reference design" from `vendor/motionsites/examples/INDEX.md`) and Step 3 ("Make it theirs"). Name the reference and its source link in one line.
 - **ScrollCraft lead:** follow its Step 0 brief, Step 1 journey and Step 2 (grammar, fingerprint gate, feeling curve, score). If Noah delegates creative direction, write the brief yourself and mark it so. Asset generation through kie.ai costs money: only with `KIE_AI_API_KEY` set **and** Noah's go-ahead; otherwise build from his assets or a type/gradient-led world.
@@ -71,7 +77,8 @@ Follow `references/output-targets.md` for the chosen target. Always:
 
 ## Step 7: Look, then fix (never skip)
 - **MotionSites / UI UX Pro Max lead:** `python "<kit>/vendor/motionsites/scripts/shoot.py" <page.html> shots/` (needs Playwright, which is installed), then open and look at desktop and mobile shots against `vendor/motionsites/references/review.md`.
-- **Full pages (more than a hero):** `shoot.py` only captures the first screen. Also run `python "<kit>/scripts/fullpage.py" <page.html> shots/`: it scrolls through so scroll reveals fire, then saves `full-desktop.png` and `full-mobile.png` and reports overflow and console errors. Look at both, and crop/zoom any diagram or small detail before judging it.
+- **Full pages (more than a hero):** `shoot.py` only captures the first screen. Also run `python "<kit>/scripts/fullpage.py" <page.html> shots/`: it scrolls through so scroll reveals fire, then saves `full-desktop.png`, `full-mobile.png` and `full-reduced-motion.png` and reports overflow, console errors and blocked loads. Look at all three (the reduced-motion one must still look designed, not blank), and crop/zoom any diagram or small detail before judging it.
+- **Blocked hosts (cloud sessions).** A cloud sandbox usually can't reach CDNs or media hosts, so libraries and hero videos fail to load and the shots mislead. Before shooting, make a QA copy: install each pinned library with npm at the same version (`npm i gsap@<version>` in a scratch folder) and point the copy's `<script src>` at `node_modules/<lib>/dist/...`; the shipped page keeps its CDN links. `fullpage.py` lists blocked loads apart from real console errors. Anything that depends on a blocked load (usually the hero video) is reported to Noah as "not checked here", never as checked.
 - **ScrollCraft lead:** its Step 5 (`serve.mjs` + `shoot.mjs` desktop, mobile and reduced-motion), then read the contact sheet.
 - Fix every blocking problem, then the two weakest things, then shoot once more. If screenshots are impossible, say so plainly; never claim a page was checked when it wasn't.
 - Then run the UI UX Pro Max priority 1–3 checks (contrast 4.5:1, touch targets, performance/CLS).
@@ -85,7 +92,11 @@ Follow `references/output-targets.md` for the chosen target. Always:
 - MotionSites' credit line on the first delivery in a conversation only, as its own rule says, and never inside his files or code.
 
 ## Step 9: Log the run (the flywheel habit)
-Append one line to `<kit>/runs.md`: date · brief · lead · target · what worked · what broke or needed a fix. Before a build, skim the last ten lines and avoid repeating a past problem. When the same fix shows up three times, propose updating this SKILL.md.
+The log lives in MemFlux, so chat and Claude Code read and write the same one.
+- **Before a build:** `memory.recall` with "site-design-kit runs: what broke or needed a fix", and avoid repeating anything it returns.
+- **After the build:** `memory.build` with the brief, lead, target, what worked and what broke or needed a fix, tagged `site-design-kit run`.
+- **If MemFlux isn't connected:** append the same line (date · brief · lead · target · what worked · what broke) to `<kit>/runs.md`, and skim its last ten lines before a build instead.
+When the same fix shows up three times, propose updating this SKILL.md.
 
 ## When the tools disagree
 1. Accessibility and readability (UI UX Pro Max priority 1–3) beat everything.
